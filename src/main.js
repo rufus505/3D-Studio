@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {BlendLoader} from '@threepipe/plugin-blend-importer/dist/threejs.mjs';
+import {BlendLoader} from '@threepipe/plugin-blend-importer/three';
 import './style.css';
 const $=id=>document.getElementById(id), viewport=$('viewport');
 
