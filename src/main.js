@@ -37,7 +37,7 @@ function setLanguage(next){
  language=next;localStorage.setItem('3d-studio-language',language);document.documentElement.lang=language;
  const d=translations[language],put=(selector,value)=>{const el=q(selector);if(el)el.textContent=value};
  put('#reset',d.reset);put('#import-top',d.import);put('#import-main',d.import);put('#import-side', '＋');
- const headings=$('.heading'),sections=q('.section');
+ const headings=$('.heading'),sections=$('.section');
  [d.scene,d.properties].forEach((v,i)=>{if(headings[i])headings[i].childNodes[0].nodeValue=v+' '});
  const sectionKeys=['transform','viewport','modelInfo','environment','material','camera','importSection'];
  sectionKeys.forEach((k,i)=>{if(sections[i])sections[i].textContent=d[k]});
