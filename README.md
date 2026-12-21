@@ -4,7 +4,7 @@ Browser-based 3D model viewer built with Vite and Three.js.
 
 ## Features
 - Mouse/touch orbit, pan and zoom (OrbitControls)
-- Local `.glb` / `.gltf` import and drag-and-drop
+- Local `.blend` / `.glb` / `.gltf` import and drag-and-drop
 - Demo faceted crystal model
 - Background, key light, ambient light and exposure controls
 - Grid, wireframe, edge overlay and auto-rotation
@@ -27,4 +27,4 @@ npm run build
 npm run preview
 ```
 
-Models are processed locally in the browser. No model file is uploaded to a server. GLB is recommended because GLTF files may refer to external textures or buffers.
+Models are processed locally in the browser. No model file is uploaded to a server. Native `.blend` import uses the Threepipe Blend Importer (partial support; some Blender modifiers and advanced scene features may be skipped). Packed textures are supported; external sidecar textures may require a future multi-file import workflow. GLB remains recommended for maximum web-viewer compatibility.
