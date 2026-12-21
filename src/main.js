@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {BlendLoader} from '@threepipe/plugin-blend-importer/three';
 import './style.css';
 const $=id=>document.getElementById(id), viewport=$('viewport');
 
@@ -16,7 +15,7 @@ const translations={
   importFile:'3Dファイルを読み込む',local:'GLB / GLTF · この端末内のみ',privacy:'モデルはこのブラウザ内で処理されます。ファイルがサーバーにアップロードされることはありません。',
   drop:'ここに3Dモデルをドロップ',orImport:'または .glb / .gltf ファイルを読み込む',
   orbit:'回転：左ドラッグ　 ·　 視点移動：右ドラッグ　 ·　 ズーム：スクロール',
-  ready:'● レンダラー準備完了',perspective:'パースペクティブ · 45° 視野角',loaded:'モデルを読み込みました',
+  ready:'● レンダラー準備完了',perspective:'パースペクティブ · 45° 視野角',loaded:'モデルを読み込みました',loadingBlend:'BLENDファイルを解析しています…',
   choose:'GLB または GLTF ファイルを選択してください。',failed:'モデルを読み込めませんでした。GLBファイルをお試しください。'
  },
  en:{
@@ -29,7 +28,7 @@ const translations={
   importFile:'Import 3D file',local:'GLB / GLTF · local only',privacy:'Your model is processed locally in this browser. Files are not uploaded.',
   drop:'Drop a 3D model here',orImport:'or import a .glb / .gltf file',
   orbit:'Orbit: left drag　 ·　 Pan: right drag　 ·　 Zoom: scroll',
-  ready:'● Renderer ready',perspective:'Perspective · 45° FOV',loaded:'Model loaded',
+  ready:'● Renderer ready',perspective:'Perspective · 45° FOV',loaded:'Model loaded',loadingBlend:'Parsing BLEND file…',
   choose:'Choose a GLB or GLTF file.',failed:'Could not load this model. Try a GLB file.'
  }
 };
@@ -67,7 +66,6 @@ const grid=new THREE.GridHelper(20,40,0x52617a,0x293344); grid.position.y=-1.45;
 const axes=new THREE.AxesHelper(1.8); axes.position.y=-1.43; scene.add(axes);
 let model=null, edges=null, auto=false, url=null, toastTimer;
 const loader=new GLTFLoader();
-const blendLoader=new BlendLoader();
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function demo(){const g=new THREE.Group(),m=new THREE.MeshPhysicalMaterial({color:0x2479df,metalness:.18,roughness:.16,transmission:.12,thickness:.7,clearcoat:1,flatShading:true});const rings=[[-1.05,.48],[-.48,.82],[.42,.72],[1,.34]].map(([y,r])=>Array.from({length:6},(_,i)=>{let a=i*Math.PI/3+Math.PI/6;return [Math.cos(a)*r,y,Math.sin(a)*r]}));let v=[];const tri=(a,b,c)=>v.push(...a,...b,...c);for(let j=0;j<3;j++)for(let i=0;i<6;i++){let a=rings[j][i],b=rings[j][(i+1)%6],c=rings[j+1][(i+1)%6],d=rings[j+1][i];tri(a,b,d);tri(b,c,d)}for(let i=0;i<6;i++){tri(rings[3][i],rings[3][(i+1)%6],[0,1.65,0]);tri(rings[0][(i+1)%6],rings[0][i],[0,-1.62,0])}let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m));let inner=new THREE.Mesh(new THREE.OctahedronGeometry(.42),new THREE.MeshBasicMaterial({color:0x78d7ff,wireframe:true,transparent:true,opacity:.22}));inner.scale.set(.8,1.9,.8);g.add(inner);return g}
 function clear(){if(model){scene.remove(model);model.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}if(edges)scene.remove(edges);model=null;edges=null}
@@ -81,7 +79,7 @@ function animate(){requestAnimationFrame(animate);if(auto&&model)model.rotation.
 setModel(demo(),language==='ja'?'クリスタルサンプル':'Crystal sample','Demo');resize();animate();
 setLanguage(language);$('lang-toggle').onclick=()=>setLanguage(language==='ja'?'en':'ja');
 function pick(){ $('file').click() }['import-top','import-main','import-side'].forEach(id=>$(id).addEventListener('click',pick));
-$('file').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['blend','glb','gltf'].includes(ext)){toast(translations[language].choose);e.target.value='';return}if(ext==='blend'){toast(translations[language].loadingBlend);try{const parsed=await blendLoader.parseAsync(await f.arrayBuffer(),'');setModel(parsed.scene,f.name,'BLEND');toast(translations[language].loaded)}catch(err){console.error('BLEND import failed:',err);toast(translations[language].failed)}finally{e.target.value=''}return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);loader.load(url,g=>{setModel(g.scene,f.name,ext.toUpperCase());toast(translations[language].loaded)},undefined,err=>{console.error(err);toast(translations[language].failed)});e.target.value=''});
+$('file').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['blend','glb','gltf'].includes(ext)){toast(translations[language].choose);e.target.value='';return}if(ext==='blend'){toast(translations[language].loadingBlend);try{const {BlendLoader}=await import('@threepipe/plugin-blend-importer/three');const blendLoader=new BlendLoader();const parsed=await blendLoader.parseAsync(await f.arrayBuffer(),'');setModel(parsed.scene,f.name,'BLEND');toast(translations[language].loaded)}catch(err){console.error('BLEND import failed:',err);toast(translations[language].failed)}finally{e.target.value=''}return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);loader.load(url,g=>{setModel(g.scene,f.name,ext.toUpperCase());toast(translations[language].loaded)},undefined,err=>{console.error(err);toast(translations[language].failed)});e.target.value=''});
 $('reset').onclick=frame;$('frame').onclick=frame;$('grid').onchange=e=>{grid.visible=axes.visible=e.target.checked};$('auto').onchange=e=>auto=e.target.checked;$('wire').onchange=applyWire;
 $('bg').oninput=e=>{scene.background.set(e.target.value);$('bg-label').textContent=e.target.value.toUpperCase()};
 $('key').oninput=e=>{key.intensity=+e.target.value;$('key-val').textContent=(+e.target.value).toFixed(1)};
