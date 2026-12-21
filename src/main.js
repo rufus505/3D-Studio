@@ -46,7 +46,7 @@ function setLanguage(next){
  const toggles=$$('.toggle');[d.grid,d.wire,d.auto,d.edges].forEach((v,i)=>{if(toggles[i])toggles[i].childNodes[0].nodeValue=v});
  const fields=$$('.field');[d.background,d.keyLight,d.ambient,d.exposure].forEach((v,i)=>{if(fields[i])fields[i].childNodes[0].nodeValue=v+' '});
  put('#frame',d.frame);put('#top',d.top);put('#front',d.front);
- const drop=$('#import-side');drop.innerHTML='＋<b>'+d.importFile+'</b><small>'+d.local+'</small>';
+ const drop=$('#import-side');if(drop)drop.innerHTML='＋<b>'+d.importFile+'</b><small>'+d.local+'</small>';
  put('.privacy',d.privacy);put('#hint strong',d.drop);put('#hint small',d.orImport);
  put('.controls-hint',d.orbit);put('.status span:first-child',d.ready);put('.status span:nth-child(2)',d.perspective);
  put('#lang-toggle',language==='ja'?'English':'日本語');
