@@ -3,6 +3,57 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import './style.css';
 const $=id=>document.getElementById(id), viewport=$('viewport');
+
+const translations={
+ ja:{
+  reset:'↺ ビューをリセット',import:'＋ モデルを読み込む',scene:'シーン',properties:'プロパティ',
+  transform:'変形',rotation:'回転',leftDrag:'左ドラッグ',zoom:'ズーム',scroll:'スクロール / ピンチ',pan:'視点移動',rightDrag:'右ドラッグ',
+  viewport:'ビューポート',grid:'グリッドを表示',wire:'ワイヤーフレーム',auto:'自動回転',modelInfo:'モデル情報',
+  meshes:'メッシュ',vertices:'頂点',triangles:'三角形',format:'形式',environment:'環境',background:'背景色',
+  keyLight:'メインライト',ambient:'環境光',material:'マテリアル',edges:'エッジを表示',exposure:'露出',
+  camera:'カメラ',frame:'モデル全体を表示',top:'上面ビュー',front:'正面ビュー',importSection:'読み込み',
+  importFile:'3Dファイルを読み込む',local:'GLB / GLTF · この端末内のみ',privacy:'モデルはこのブラウザ内で処理されます。ファイルがサーバーにアップロードされることはありません。',
+  drop:'ここに3Dモデルをドロップ',orImport:'または .glb / .gltf ファイルを読み込む',
+  orbit:'回転：左ドラッグ　 ·　 視点移動：右ドラッグ　 ·　 ズーム：スクロール',
+  ready:'● レンダラー準備完了',perspective:'パースペクティブ · 45° 視野角',loaded:'モデルを読み込みました',
+  choose:'GLB または GLTF ファイルを選択してください。',failed:'モデルを読み込めませんでした。GLBファイルをお試しください。'
+ },
+ en:{
+  reset:'↺ Reset view',import:'＋ Import model',scene:'SCENE',properties:'PROPERTIES',
+  transform:'TRANSFORM',rotation:'Rotation',leftDrag:'Left drag',zoom:'Zoom',scroll:'Scroll / pinch',pan:'Pan',rightDrag:'Right drag',
+  viewport:'VIEWPORT',grid:'Show grid',wire:'Wireframe',auto:'Auto rotate',modelInfo:'MODEL INFO',
+  meshes:'Meshes',vertices:'Vertices',triangles:'Triangles',format:'Format',environment:'ENVIRONMENT',background:'Background',
+  keyLight:'Key light',ambient:'Ambient light',material:'MATERIAL',edges:'Show edges',exposure:'Exposure',
+  camera:'CAMERA',frame:'◎　Frame model',top:'↑　Top view',front:'▣　Front view',importSection:'IMPORT',
+  importFile:'Import 3D file',local:'GLB / GLTF · local only',privacy:'Your model is processed locally in this browser. Files are not uploaded.',
+  drop:'Drop a 3D model here',orImport:'or import a .glb / .gltf file',
+  orbit:'Orbit: left drag　 ·　 Pan: right drag　 ·　 Zoom: scroll',
+  ready:'● Renderer ready',perspective:'Perspective · 45° FOV',loaded:'Model loaded',
+  choose:'Choose a GLB or GLTF file.',failed:'Could not load this model. Try a GLB file.'
+ }
+};
+let language=localStorage.getItem('3d-studio-language')||'ja';
+function setLanguage(next){
+ language=next;localStorage.setItem('3d-studio-language',language);document.documentElement.lang=language;
+ const d=translations[language],put=(selector,value)=>{const el=$(selector);if(el)el.textContent=value};
+ put('#reset',d.reset);put('#import-top',d.import);put('#import-main',d.import);put('#import-side', '＋');
+ const headings=$('.heading'),sections=$('.section');
+ [d.scene,d.properties].forEach((v,i)=>{if(headings[i])headings[i].childNodes[0].nodeValue=v+' '});
+ const sectionKeys=['transform','viewport','modelInfo','environment','material','camera','importSection'];
+ sectionKeys.forEach((k,i)=>{if(sections[i])sections[i].textContent=d[k]});
+ const lines=$('.line');
+ [[d.rotation,d.leftDrag],[d.zoom,d.scroll],[d.pan,d.rightDrag],[d.meshes,null],[d.vertices,null],[d.triangles,null],[d.format,null]].forEach((v,i)=>{if(lines[i]){lines[i].querySelector('span').textContent=v[0];if(v[1])lines[i].querySelector('small').textContent=v[1]}});
+ const toggles=$('.toggle');[d.grid,d.wire,d.auto,d.edges].forEach((v,i)=>{if(toggles[i])toggles[i].childNodes[0].nodeValue=v});
+ const fields=$('.field');[d.background,d.keyLight,d.ambient,d.exposure].forEach((v,i)=>{if(fields[i])fields[i].childNodes[0].nodeValue=v+' '});
+ put('#frame',d.frame);put('#top',d.top);put('#front',d.front);
+ const drop=$('#import-side');drop.innerHTML='＋<b>'+d.importFile+'</b><small>'+d.local+'</small>';
+ put('.privacy',d.privacy);put('#hint strong',d.drop);put('#hint small',d.orImport);
+ put('.controls-hint',d.orbit);put('.status span:first-child',d.ready);put('.status span:nth-child(2)',d.perspective);
+ put('#lang-toggle',language==='ja'?'English':'日本語');
+}
+function $(selector){return document.querySelector(selector)}
+function $(selector){return [...document.querySelectorAll(selector)]}
+
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#171c27');
 const camera=new THREE.PerspectiveCamera(45,1,.01,1000); camera.position.set(4,3,5);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -25,9 +76,10 @@ function applyWire(){if(model)model.traverse(o=>{if(o.isMesh)(Array.isArray(o.ma
 function resize(){let w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
 new ResizeObserver(resize).observe(viewport);
 function animate(){requestAnimationFrame(animate);if(auto&&model)model.rotation.y+=.004;controls.update();renderer.render(scene,camera)}
-setModel(demo(),'Crystal sample','Demo');resize();animate();
+setModel(demo(),language==='ja'?'クリスタルサンプル':'Crystal sample','Demo');resize();animate();
+setLanguage(language);$('lang-toggle').onclick=()=>setLanguage(language==='ja'?'en':'ja');
 function pick(){ $('file').click() }['import-top','import-main','import-side'].forEach(id=>$(id).addEventListener('click',pick));
-$('file').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['glb','gltf'].includes(ext)){toast('Choose a GLB or GLTF file.');return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);loader.load(url,g=>{setModel(g.scene,f.name,ext.toUpperCase());toast('Model loaded')},undefined,err=>{console.error(err);toast('Could not load this model. Try a GLB file.')});e.target.value=''});
+$('file').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['glb','gltf'].includes(ext)){toast(translations[language].choose);return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);loader.load(url,g=>{setModel(g.scene,f.name,ext.toUpperCase());toast(translations[language].loaded)},undefined,err=>{console.error(err);toast(translations[language].failed)});e.target.value=''});
 $('reset').onclick=frame;$('frame').onclick=frame;$('grid').onchange=e=>{grid.visible=axes.visible=e.target.checked};$('auto').onchange=e=>auto=e.target.checked;$('wire').onchange=applyWire;
 $('bg').oninput=e=>{scene.background.set(e.target.value);$('bg-label').textContent=e.target.value.toUpperCase()};
 $('key').oninput=e=>{key.intensity=+e.target.value;$('key-val').textContent=(+e.target.value).toFixed(1)};
