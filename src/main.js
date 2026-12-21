@@ -15,7 +15,7 @@ const translations={
   importFile:'3Dファイルを読み込む',local:'GLB / GLTF · この端末内のみ',privacy:'モデルはこのブラウザ内で処理されます。ファイルがサーバーにアップロードされることはありません。',
   drop:'ここに3Dモデルをドロップ',orImport:'または .glb / .gltf ファイルを読み込む',
   orbit:'回転：左ドラッグ　 ·　 視点移動：右ドラッグ　 ·　 ズーム：スクロール',
-  ready:'● レンダラー準備完了',perspective:'パースペクティブ · 45° 視野角',loaded:'モデルを読み込みました',
+  ready:'● レンダラー準備完了',perspective:'パースペクティブ · 45° 視野角',loaded:'モデルを読み込みました',loadingBlend:'BLENDファイルを解析しています…',
   choose:'GLB または GLTF ファイルを選択してください。',failed:'モデルを読み込めませんでした。GLBファイルをお試しください。'
  },
  en:{
@@ -28,7 +28,7 @@ const translations={
   importFile:'Import 3D file',local:'GLB / GLTF · local only',privacy:'Your model is processed locally in this browser. Files are not uploaded.',
   drop:'Drop a 3D model here',orImport:'or import a .glb / .gltf file',
   orbit:'Orbit: left drag　 ·　 Pan: right drag　 ·　 Zoom: scroll',
-  ready:'● Renderer ready',perspective:'Perspective · 45° FOV',loaded:'Model loaded',
+  ready:'● Renderer ready',perspective:'Perspective · 45° FOV',loaded:'Model loaded',loadingBlend:'Parsing BLEND file…',
   choose:'Choose a GLB or GLTF file.',failed:'Could not load this model. Try a GLB file.'
  }
 };
@@ -79,7 +79,7 @@ function animate(){requestAnimationFrame(animate);if(auto&&model)model.rotation.
 setModel(demo(),language==='ja'?'クリスタルサンプル':'Crystal sample','Demo');resize();animate();
 setLanguage(language);$('lang-toggle').onclick=()=>setLanguage(language==='ja'?'en':'ja');
 function pick(){ $('file').click() }['import-top','import-main','import-side'].forEach(id=>$(id).addEventListener('click',pick));
-$('file').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['glb','gltf'].includes(ext)){toast(translations[language].choose);return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);loader.load(url,g=>{setModel(g.scene,f.name,ext.toUpperCase());toast(translations[language].loaded)},undefined,err=>{console.error(err);toast(translations[language].failed)});e.target.value=''});
+$('file').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['blend','glb','gltf'].includes(ext)){toast(translations[language].choose);e.target.value='';return}if(ext==='blend'){toast(translations[language].loadingBlend);try{const {BlendLoader}=await import('@threepipe/plugin-blend-importer/three');const blendLoader=new BlendLoader();const parsed=await blendLoader.parseAsync(await f.arrayBuffer(),'');setModel(parsed.scene,f.name,'BLEND');toast(translations[language].loaded)}catch(err){console.error('BLEND import failed:',err);toast(translations[language].failed)}finally{e.target.value=''}return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);loader.load(url,g=>{setModel(g.scene,f.name,ext.toUpperCase());toast(translations[language].loaded)},undefined,err=>{console.error(err);toast(translations[language].failed)});e.target.value=''});
 $('reset').onclick=frame;$('frame').onclick=frame;$('grid').onchange=e=>{grid.visible=axes.visible=e.target.checked};$('auto').onchange=e=>auto=e.target.checked;$('wire').onchange=applyWire;
 $('bg').oninput=e=>{scene.background.set(e.target.value);$('bg-label').textContent=e.target.value.toUpperCase()};
 $('key').oninput=e=>{key.intensity=+e.target.value;$('key-val').textContent=(+e.target.value).toFixed(1)};
