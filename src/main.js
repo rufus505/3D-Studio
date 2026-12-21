@@ -37,22 +37,22 @@ function setLanguage(next){
  language=next;localStorage.setItem('3d-studio-language',language);document.documentElement.lang=language;
  const d=translations[language],put=(selector,value)=>{const el=q(selector);if(el)el.textContent=value};
  put('#reset',d.reset);put('#import-top',d.import);put('#import-main',d.import);put('#import-side', '＋');
- const headings=q('.heading'),sections=q('.section');
+ const headings=$('.heading'),sections=q('.section');
  [d.scene,d.properties].forEach((v,i)=>{if(headings[i])headings[i].childNodes[0].nodeValue=v+' '});
  const sectionKeys=['transform','viewport','modelInfo','environment','material','camera','importSection'];
  sectionKeys.forEach((k,i)=>{if(sections[i])sections[i].textContent=d[k]});
- const lines=q('.line');
+ const lines=$('.line');
  [[d.rotation,d.leftDrag],[d.zoom,d.scroll],[d.pan,d.rightDrag],[d.meshes,null],[d.vertices,null],[d.triangles,null],[d.format,null]].forEach((v,i)=>{if(lines[i]){lines[i].querySelector('span').textContent=v[0];if(v[1])lines[i].querySelector('small').textContent=v[1]}});
- const toggles=q('.toggle');[d.grid,d.wire,d.auto,d.edges].forEach((v,i)=>{if(toggles[i])toggles[i].childNodes[0].nodeValue=v});
- const fields=q('.field');[d.background,d.keyLight,d.ambient,d.exposure].forEach((v,i)=>{if(fields[i])fields[i].childNodes[0].nodeValue=v+' '});
+ const toggles=$('.toggle');[d.grid,d.wire,d.auto,d.edges].forEach((v,i)=>{if(toggles[i])toggles[i].childNodes[0].nodeValue=v});
+ const fields=$('.field');[d.background,d.keyLight,d.ambient,d.exposure].forEach((v,i)=>{if(fields[i])fields[i].childNodes[0].nodeValue=v+' '});
  put('#frame',d.frame);put('#top',d.top);put('#front',d.front);
  const drop=$('#import-side');drop.innerHTML='＋<b>'+d.importFile+'</b><small>'+d.local+'</small>';
  put('.privacy',d.privacy);put('#hint strong',d.drop);put('#hint small',d.orImport);
  put('.controls-hint',d.orbit);put('.status span:first-child',d.ready);put('.status span:nth-child(2)',d.perspective);
  put('#lang-toggle',language==='ja'?'English':'日本語');
 }
-function $(selector){return document.querySelector(selector)}
-function $(selector){return [...document.querySelectorAll(selector)]}
+const q=selector=>document.querySelector(selector);
+const $=selector=>[...document.querySelectorAll(selector)];
 
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#171c27');
 const camera=new THREE.PerspectiveCamera(45,1,.01,1000); camera.position.set(4,3,5);
