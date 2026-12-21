@@ -52,7 +52,7 @@ function setLanguage(next){
  put('#lang-toggle',language==='ja'?'English':'日本語');
 }
 const q=selector=>document.querySelector(selector);
-const $=selector=>[...document.querySelectorAll(selector)];
+const $$=selector=>[...document.querySelectorAll(selector)];
 
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#171c27');
 const camera=new THREE.PerspectiveCamera(45,1,.01,1000); camera.position.set(4,3,5);
