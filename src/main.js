@@ -35,16 +35,16 @@ const translations={
 let language=localStorage.getItem('3d-studio-language')||'ja';
 function setLanguage(next){
  language=next;localStorage.setItem('3d-studio-language',language);document.documentElement.lang=language;
- const d=translations[language],put=(selector,value)=>{const el=$(selector);if(el)el.textContent=value};
+ const d=translations[language],put=(selector,value)=>{const el=q(selector);if(el)el.textContent=value};
  put('#reset',d.reset);put('#import-top',d.import);put('#import-main',d.import);put('#import-side', '＋');
- const headings=$('.heading'),sections=$('.section');
+ const headings=q('.heading'),sections=q('.section');
  [d.scene,d.properties].forEach((v,i)=>{if(headings[i])headings[i].childNodes[0].nodeValue=v+' '});
  const sectionKeys=['transform','viewport','modelInfo','environment','material','camera','importSection'];
  sectionKeys.forEach((k,i)=>{if(sections[i])sections[i].textContent=d[k]});
- const lines=$('.line');
+ const lines=q('.line');
  [[d.rotation,d.leftDrag],[d.zoom,d.scroll],[d.pan,d.rightDrag],[d.meshes,null],[d.vertices,null],[d.triangles,null],[d.format,null]].forEach((v,i)=>{if(lines[i]){lines[i].querySelector('span').textContent=v[0];if(v[1])lines[i].querySelector('small').textContent=v[1]}});
- const toggles=$('.toggle');[d.grid,d.wire,d.auto,d.edges].forEach((v,i)=>{if(toggles[i])toggles[i].childNodes[0].nodeValue=v});
- const fields=$('.field');[d.background,d.keyLight,d.ambient,d.exposure].forEach((v,i)=>{if(fields[i])fields[i].childNodes[0].nodeValue=v+' '});
+ const toggles=q('.toggle');[d.grid,d.wire,d.auto,d.edges].forEach((v,i)=>{if(toggles[i])toggles[i].childNodes[0].nodeValue=v});
+ const fields=q('.field');[d.background,d.keyLight,d.ambient,d.exposure].forEach((v,i)=>{if(fields[i])fields[i].childNodes[0].nodeValue=v+' '});
  put('#frame',d.frame);put('#top',d.top);put('#front',d.front);
  const drop=$('#import-side');drop.innerHTML='＋<b>'+d.importFile+'</b><small>'+d.local+'</small>';
  put('.privacy',d.privacy);put('#hint strong',d.drop);put('#hint small',d.orImport);
