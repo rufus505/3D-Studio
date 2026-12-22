@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id), viewport=$('viewport');
 const translations={
  ja:{
   reset:'↺ ビューをリセット',import:'＋ モデルを読み込む',scene:'シーン',properties:'プロパティ',
-  transform:'変形',rotation:'回転',leftDrag:'左ドラッグ',zoom:'ズーム',scroll:'スクロール / ピンチ',pan:'視点移動',rightDrag:'右ドラッグ',
+  transform:'変形',textureHeading:'テクスチャエディター',rotation:'回転',leftDrag:'左ドラッグ',zoom:'ズーム',scroll:'スクロール / ピンチ',pan:'視点移動',rightDrag:'右ドラッグ',
   viewport:'ビューポート',grid:'グリッドを表示',wire:'ワイヤーフレーム',auto:'自動回転',modelInfo:'モデル情報',
   meshes:'メッシュ',vertices:'頂点',triangles:'三角形',format:'形式',environment:'環境',background:'背景色',
   keyLight:'メインライト',ambient:'環境光',material:'マテリアル',edges:'エッジを表示',exposure:'露出',
@@ -21,7 +21,7 @@ const translations={
  },
  en:{
   reset:'↺ Reset view',import:'＋ Import model',scene:'SCENE',properties:'PROPERTIES',
-  transform:'TRANSFORM',rotation:'Rotation',leftDrag:'Left drag',zoom:'Zoom',scroll:'Scroll / pinch',pan:'Pan',rightDrag:'Right drag',
+  transform:'TRANSFORM',textureHeading:'TEXTURE EDITOR',rotation:'Rotation',leftDrag:'Left drag',zoom:'Zoom',scroll:'Scroll / pinch',pan:'Pan',rightDrag:'Right drag',
   viewport:'VIEWPORT',grid:'Show grid',wire:'Wireframe',auto:'Auto rotate',modelInfo:'MODEL INFO',
   meshes:'Meshes',vertices:'Vertices',triangles:'Triangles',format:'Format',environment:'ENVIRONMENT',background:'Background',
   keyLight:'Key light',ambient:'Ambient light',material:'MATERIAL',edges:'Show edges',exposure:'Exposure',
@@ -40,7 +40,7 @@ function setLanguage(next){
  put('#reset',d.reset);put('#import-top',d.import);put('#import-main',d.import);put('#import-side', '＋');
  const headings=$$('.heading'),sections=$$('.section');
  [d.scene,d.properties].forEach((v,i)=>{if(headings[i])headings[i].childNodes[0].nodeValue=v+' '});
- const sectionKeys=['transform','viewport','modelInfo','environment','material','camera','importSection'];
+ const sectionKeys=['transform','viewport','modelInfo','environment','material','textureHeading','camera','importSection'];
  sectionKeys.forEach((k,i)=>{if(sections[i])sections[i].textContent=d[k]});
  const lines=$$('.line');
  [[d.rotation,d.leftDrag],[d.zoom,d.scroll],[d.pan,d.rightDrag],[d.meshes,null],[d.vertices,null],[d.triangles,null],[d.format,null]].forEach((v,i)=>{if(lines[i]){lines[i].querySelector('span').textContent=v[0];if(v[1])lines[i].querySelector('small').textContent=v[1]}});
