@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {initTextureEditor} from './texture-editor.js';
 import './style.css';
 const $=id=>document.getElementById(id), viewport=$('viewport');
 
@@ -50,6 +51,15 @@ function setLanguage(next){
  put('.privacy',d.privacy);put('#hint strong',d.drop);put('#hint small',d.orImport);
  put('.controls-hint',d.orbit);put('.status span:first-child',d.ready);put('.status span:nth-child(2)',d.perspective);
  put('#lang-toggle',language==='ja'?'English':'日本語');
+ put('#texture-heading',language==='ja'?'テクスチャエディター':'TEXTURE EDITOR');
+ put('#texture-mesh-label',language==='ja'?'対象メッシュ / マテリアル':'Target mesh / material');
+ put('#texture-image-label',language==='ja'?'画像テクスチャ':'Image texture');
+ const upload=$('.texture-upload');if(upload)upload.textContent=language==='ja'?'＋　画像を選択（PNG / JPG / WebP）':'＋　Choose image (PNG / JPG / WebP)';
+ put('#texture-color-label',language==='ja'?'ベースカラー':'Base color');
+ put('#texture-metallic-label',language==='ja'?'メタリック':'Metallic');
+ put('#texture-roughness-label',language==='ja'?'粗さ':'Roughness');
+ put('#texture-remove',language==='ja'?'テクスチャを解除':'Remove texture');
+ put('#export-glb',language==='ja'?'↓　テクスチャ付きGLBを書き出す':'↓　Export textured GLB');
 }
 const q=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
@@ -64,7 +74,7 @@ const key=new THREE.DirectionalLight(0xffffff,1.4); key.position.set(4,7,5); sce
 const rim=new THREE.PointLight(0x397cff,45,30); rim.position.set(-4,2,-3); scene.add(rim);
 const grid=new THREE.GridHelper(20,40,0x52617a,0x293344); grid.position.y=-1.45; scene.add(grid);
 const axes=new THREE.AxesHelper(1.8); axes.position.y=-1.43; scene.add(axes);
-let model=null, edges=null, auto=false, url=null, toastTimer;
+let model=null, edges=null, auto=false, url=null, toastTimer, textureEditor=null;
 const loader=new GLTFLoader();
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function demo(){const g=new THREE.Group(),m=new THREE.MeshPhysicalMaterial({color:0x2479df,metalness:.18,roughness:.16,transmission:.12,thickness:.7,clearcoat:1,flatShading:true});const rings=[[-1.05,.48],[-.48,.82],[.42,.72],[1,.34]].map(([y,r])=>Array.from({length:6},(_,i)=>{let a=i*Math.PI/3+Math.PI/6;return [Math.cos(a)*r,y,Math.sin(a)*r]}));let v=[];const tri=(a,b,c)=>v.push(...a,...b,...c);for(let j=0;j<3;j++)for(let i=0;i<6;i++){let a=rings[j][i],b=rings[j][(i+1)%6],c=rings[j+1][(i+1)%6],d=rings[j+1][i];tri(a,b,d);tri(b,c,d)}for(let i=0;i<6;i++){tri(rings[3][i],rings[3][(i+1)%6],[0,1.65,0]);tri(rings[0][(i+1)%6],rings[0][i],[0,-1.62,0])}let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m));let inner=new THREE.Mesh(new THREE.OctahedronGeometry(.42),new THREE.MeshBasicMaterial({color:0x78d7ff,wireframe:true,transparent:true,opacity:.22}));inner.scale.set(.8,1.9,.8);g.add(inner);return g}
@@ -72,11 +82,12 @@ function disposeEdges(){if(!edges)return;edges.traverse(o=>{o.geometry?.dispose(
 function clear(){disposeEdges();if(model){scene.remove(model);model.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())})}model=null}
 function stats(){let a=0,b=0,c=0;model?.traverse(o=>{if(o.isMesh){a++;b+=o.geometry.attributes.position?.count||0;c+=o.geometry.index?o.geometry.index.count/3:(o.geometry.attributes.position?.count||0)/3}});$('meshes').textContent=a;$('vertices').textContent=Math.round(b).toLocaleString();$('triangles').textContent=Math.round(c).toLocaleString()}
 function frame(){if(!model)return;let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);let d=Math.max(size.x,size.y,size.z)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))*1.65;camera.position.set(d*.85,d*.65,d);camera.near=Math.max(d/1000,.001);camera.far=d*100;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=d*.15;controls.maxDistance=d*30;controls.update()}
-function setModel(obj,name,format){clear();model=obj;scene.add(model);$('file-name').textContent=name;$('scene-name').textContent=name;$('format').textContent=format;$('hint').classList.add('hide');stats();frame();applyWire();buildEdges()}
+function setModel(obj,name,format){clear();model=obj;scene.add(model);$('file-name').textContent=name;$('scene-name').textContent=name;$('format').textContent=format;$('hint').classList.add('hide');stats();frame();applyWire();buildEdges();textureEditor?.refresh()}
 function applyWire(){if(model)model.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if('wireframe'in m)m.wireframe=$('wire').checked})})}
 function resize(){let w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
 new ResizeObserver(resize).observe(viewport);
 function animate(){requestAnimationFrame(animate);if(auto&&model)model.rotation.y+=.004;if(edges?.userData.sources){model.updateMatrixWorld(true);edges.userData.sources.forEach(({source,line})=>{line.matrix.copy(source.matrixWorld)});edges.updateMatrixWorld(true)}controls.update();renderer.render(scene,camera)}
+textureEditor=initTextureEditor({getModel:()=>model,toast,getLanguage:()=>language});
 setModel(demo(),language==='ja'?'クリスタルサンプル':'Crystal sample','Demo');resize();animate();
 setLanguage(language);$('lang-toggle').onclick=()=>setLanguage(language==='ja'?'en':'ja');
 function pick(){ $('file').click() }['import-top','import-main','import-side'].forEach(id=>$(id).addEventListener('click',pick));
