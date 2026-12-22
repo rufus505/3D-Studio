@@ -11,6 +11,13 @@
 <aside class="panel right"><div class="heading">PROPERTIES <small>02</small></div><div class="section first">ENVIRONMENT</div><label class="field">Background</label><div class="color"><input id="bg" type="color" value="#171c27"><span id="bg-label">#171C27</span></div>
 <label class="field">Key light <b id="key-val">1.4</b></label><input class="range" id="key" type="range" min="0" max="3" step=".1" value="1.4"><label class="field">Ambient light <b id="amb-val">0.8</b></label><input class="range" id="amb" type="range" min="0" max="2" step=".1" value=".8">
 <div class="section">MATERIAL</div><label class="toggle">Show edges<input id="edges" type="checkbox"><i></i></label><label class="field">Exposure <b id="exp-val">1.0</b></label><input class="range" id="exp" type="range" min=".5" max="2" step=".1" value="1">
+<div class="section" id="texture-heading">TEXTURE EDITOR</div>
+<label class="field" id="texture-mesh-label">Target mesh / material</label><select id="texture-mesh" class="texture-select"><option value="">No editable meshes</option></select>
+<label class="field" id="texture-image-label">Image texture</label><label class="texture-upload" for="texture-image">＋　Choose image (PNG / JPG / WebP)</label><input id="texture-image" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="texture-filename" id="texture-name">No texture</div>
+<label class="field" id="texture-color-label">Base color</label><div class="color"><input id="texture-color" type="color" value="#ffffff"></div>
+<label class="field"><span id="texture-metallic-label">Metallic</span><b id="texture-metallic-value">0.00</b></label><input class="range" id="texture-metallic" type="range" min="0" max="1" step=".01" value="0">
+<label class="field"><span id="texture-roughness-label">Roughness</span><b id="texture-roughness-value">1.00</b></label><input class="range" id="texture-roughness" type="range" min="0" max="1" step=".01" value="1">
+<button class="wide" id="texture-remove">Remove texture</button><button class="wide primary export-button" id="export-glb">↓　Export textured GLB</button>
 <div class="section">CAMERA</div><button class="wide" id="frame">◎　Frame model</button><button class="wide" id="top">↑　Top view</button><button class="wide" id="front">▣　Front view</button>
 <div class="section">IMPORT</div><button class="drop" id="import-side">＋<b>Import 3D file</b><small>BLEND / GLB / GLTF · local only</small></button><p class="privacy">Your model is processed locally in this browser. Files are not uploaded.</p></aside>
 </main><input id="file" type="file" accept=".blend,.glb,.gltf" hidden><div class="toast" id="toast"></div></div><script type="module" src="/src/main.js"></script></body></html>
